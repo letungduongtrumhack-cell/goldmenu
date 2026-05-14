@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HEADLOCK</title>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+html,body{
+width:100%;
+height:100%;
+background:#000;
+overflow-x:hidden;
+}
+
+body{
+position:relative;
+display:flex;
+justify-content:center;
+align-items:flex-start;
+color:white;
+}
+
+/* BACKGROUND */
+#bg{
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at center,#021126 0%,#000 70%);
+overflow:hidden;
+z-index:1;
+}
+
+.particle{
+position:absolute;
+border-radius:50%;
+animation:float linear infinite;
+}
+
+@keyframes float{
+0%{
+transform:translateY(0px) scale(1);
+opacity:.4;
+}
+50%{
+transform:translateY(-20px) scale(1.2);
+opacity:1;
+}
+100%{
+transform:translateY(0px) scale(1);
+opacity:.4;
+}
+}
+
+/* APP */
+.app{
+position:relative;
+z-index:2;
+width:100%;
+max-width:430px;
+height:100dvh;
+padding:20px 22px 40px;
+overflow-y:auto;
+-webkit-overflow-scrolling:touch;
+}
+
+.app::-webkit-scrollbar{
+display:none;
+}
+
+.back{
+width:110px;
+height:52px;
+background:#1f1f1f;
+border-radius:30px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:18px;
+margin:auto;
+margin-top:10px;
+color:#fff;
+text-decoration:none;
+backdrop-filter:blur(10px);
+}
+
+.logoText{
+margin-top:30px;
+text-align:center;
+font-size:58px;
+font-weight:900;
+letter-spacing:5px;
+text-shadow:0 0 20px #5daeff;
+}
+
+.center{
+margin-top:50px;
+display:flex;
+flex-direction:column;
+align-items:center;
+}
+
+.avatar{
+width:130px;
+height:130px;
+object-fit:cover;
+filter:drop-shadow(0 0 25px #4da3ff);
+}
+
+.keyTitle{
+margin-top:28px;
+font-size:26px;
+font-weight:bold;
+letter-spacing:5px;
+}
+
+.inputBox{
+margin-top:110px;
+}
+
+.input{
+width:100%;
+height:70px;
+border:none;
+outline:none;
+border-radius:40px;
+background:#242424;
+color:#fff;
+font-size:20px;
+text-align:center;
+border:2px solid #3b3b3b;
+}
+
+.loginBtn{
+margin-top:20px;
+width:100%;
+height:72px;
+border:none;
+border-radius:40px;
+background:#4a9cff;
+font-size:24px;
+font-weight:bold;
+letter-spacing:4px;
+color:white;
+box-shadow:0 0 25px #4a9cff;
+}
+
+.contact{
+margin-top:60px;
+}
+
+.contact h2{
+font-size:30px;
+letter-spacing:8px;
+color:#bdbdbd;
+}
+
+.socials{
+margin-top:45px;
+display:flex;
+justify-content:center;
+gap:60px;
+}
+
+.iconBox{
+width:78px;
+height:78px;
+border-radius:18px;
+display:flex;
+justify-content:center;
+align-items:center;
+transition:.3s;
+}
+
+.iconBox:hover{
+transform:scale(1.08);
+}
+
+.zalo{
+background:white;
+}
+
+.fb{
+background:#1877f2;
+}
+
+.iconBox img{
+width:55px;
+height:55px;
+object-fit:contain;
+}
+
+.footer{
+margin-top:70px;
+text-align:center;
+font-size:18px;
+color:#707070;
+}
+/* LOADING VERIFY */
+.verifyBox{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.88);
+backdrop-filter:blur(12px);
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:99999;
+opacity:0;
+pointer-events:none;
+transition:.4s;
+}
+
+.verifyBox.show{
+opacity:1;
+pointer-events:auto;
+}
+
+.verifyBox::before{
+content:'';
+position:absolute;
+width:100%;
+height:4px;
+background:#4da3ff;
+top:-10%;
+box-shadow:0 0 25px #4da3ff;
+animation:scan 2s linear infinite;
+}
+
+@keyframes scan{
+0%{
+top:0%;
+}
+100%{
+top:100%;
+}
+}
+
+.ring{
+width:130px;
+height:130px;
+border-radius:50%;
+border:4px solid rgba(255,255,255,.1);
+border-top:4px solid #4da3ff;
+border-right:4px solid #ff4d5a;
+animation:spin 1s linear infinite;
+box-shadow:
+0 0 25px #4da3ff,
+0 0 45px #4da3ff;
+}
+
+@keyframes spin{
+100%{
+transform:rotate(360deg);
+}
+}
+
+.verifyText{
+margin-top:35px;
+font-size:24px;
+font-weight:bold;
+letter-spacing:5px;
+color:#fff;
+text-shadow:0 0 15px #4da3ff;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+0%{
+opacity:.5;
+transform:scale(.95);
+}
+50%{
+opacity:1;
+transform:scale(1);
+}
+100%{
+opacity:.5;
+transform:scale(.95);
+}
+}
+
+.success{
+margin-top:18px;
+font-size:18px;
+color:#4dff88;
+letter-spacing:3px;
+text-shadow:0 0 12px #4dff88;
+}
+
+.loginBtn{
+transition:.25s;
+}
+
+.loginBtn:active{
+transform:scale(.95);
+box-shadow:0 0 40px #4da3ff;
+}
+
+.verifyBox::before{
+content:'';
+position:absolute;
+width:100%;
+height:4px;
+background:#4da3ff;
+top:-10%;
+box-shadow:0 0 25px #4da3ff;
+animation:scan 2s linear infinite;
+}
+
+@keyframes scan{
+0%{
+top:0%;
+}
+100%{
+top:100%;
+}
+}
+/* MOBILE FIX */
+@media(max-width:480px){
+
+.app{
+padding:
+max(18px,env(safe-area-inset-top))
+18px
+max(30px,env(safe-area-inset-bottom));
+}
+
+.logoText{
+font-size:46px;
+}
+
+.avatar{
+width:110px;
+height:110px;
+}
+
+.keyTitle{
+font-size:22px;
+}
+
+.input{
+height:64px;
+font-size:18px;
+}
+
+.loginBtn{
+height:66px;
+font-size:21px;
+}
+
+.contact{
+margin-top:180px;
+}
+
+.socials{
+gap:35px;
+}
+
+.iconBox{
+width:70px;
+height:70px;
+}
+
+.verifyText{
+font-size:20px;
+}
+
+.ring{
+width:110px;
+height:110px;
+}
+
+}
+.logoText{
+animation:glow 2s infinite alternate;
+}
+
+@keyframes glow{
+0%{
+text-shadow:
+0 0 10px #5daeff,
+0 0 20px #5daeff;
+}
+
+100%{
+text-shadow:
+0 0 20px #5daeff,
+0 0 40px #5daeff,
+0 0 60px #5daeff;
+}
+}
+/* SWITCH PANEL */
+.switchPanel{
+margin-top:35px;
+display:flex;
+flex-direction:column;
+gap:18px;
+}
+
+.switchBox{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 22px;
+background:rgba(255,255,255,.05);
+border-radius:18px;
+border:1px solid rgba(255,255,255,.08);
+backdrop-filter:blur(10px);
+box-shadow:
+0 0 18px rgba(77,163,255,.12);
+font-size:18px;
+font-weight:bold;
+letter-spacing:2px;
+}
+
+/* SWITCH */
+.switch{
+position:relative;
+display:inline-block;
+width:70px;
+height:38px;
+}
+
+.switch input{
+display:none;
+}
+
+.slider{
+position:absolute;
+cursor:pointer;
+inset:0;
+background:#202020;
+border-radius:40px;
+transition:.3s;
+border:1px solid #444;
+}
+
+.slider:before{
+content:'';
+position:absolute;
+height:28px;
+width:28px;
+left:5px;
+top:4px;
+background:white;
+border-radius:50%;
+transition:.3s;
+box-shadow:0 0 15px #fff;
+}
+
+.switch input:checked + .slider{
+background:#4dff88;
+box-shadow:
+0 0 20px #4dff88;
+}
+
+.switch input:checked + .slider:before{
+transform:translateX(31px);
+background:#fff;
+}
+
+/* POPUP */
+.hackPopup{
+position:fixed;
+top:40px;
+left:50%;
+transform:translateX(-50%) translateY(-120px);
+background:rgba(0,0,0,.88);
+border:1px solid #4dff88;
+padding:18px 35px;
+border-radius:18px;
+z-index:999999;
+opacity:0;
+transition:.4s;
+backdrop-filter:blur(12px);
+box-shadow:
+0 0 25px #4dff88;
+}
+
+.hackPopup.show{
+opacity:1;
+transform:translateX(-50%) translateY(0);
+}
+
+.hackText{
+font-size:18px;
+font-weight:bold;
+letter-spacing:3px;
+color:#4dff88;
+text-shadow:0 0 12px #4dff88;
+}
+.features{
+margin-top:30px;
+display:flex;
+flex-direction:column;
+gap:20px;
+}
+.hackPopup{
+position:fixed;
+top:40px;
+left:50%;
+transform:translateX(-50%) translateY(-120px);
+background:rgba(10,10,10,.9);
+border:1px solid #4dff88;
+padding:18px 35px;
+border-radius:16px;
+z-index:999999;
+opacity:0;
+transition:.25s;
+backdrop-filter:blur(14px);
+box-shadow:0 0 25px #4dff88;
+}
+
+.hackPopup.show{
+opacity:1;
+transform:translateX(-50%) translateY(0);
+}
+.particle {
+  will-change: transform;
+}
+</style>
+</head>
+<body>
+    <audio id="bgMusic" loop>
+    <source src="https://files.catbox.moe/qv3jrx.mp3" type="audio/mpeg">
+</audio>
+    <div id="bg"></div>
+    <div id="hackPopup" class="hackPopup">
+  <div id="hackText" class="hackText"></div>
+</div>
+<audio id="clickSound"
+src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.wav"></audio>
+
+<!-- VERIFY UI -->
+<div class="verifyBox" id="verifyBox">
+
+<div class="ring"></div>
+
+<div class="verifyText" id="verifyText">
+ĐANG XÁC MINH...
+</div>
+
+<div class="success" id="successText"></div>
+
+</div>
+
+<div class="app">
+
+<a href="#" class="back">← Back</a>
+
+<div class="logoText">AimLock Gold</div>
+
+<!-- LOGIN -->
+<div id="loginPage">
+
+    <div class="center">
+        <img class="avatar" src="https://files.catbox.moe/fmih2f.png">
+        <div class="keyTitle">KEY LOGIN</div>
+    </div>
+
+    <div class="inputBox">
+
+        <input class="input" type="text" placeholder="Nhập key vào đây">
+
+        <button class="loginBtn" onclick="checkKey()">
+            LOGIN
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- MENU (ẩn ban đầu) -->
+<div id="menuPage" style="display:none;">
+
+    <div class="switchPanel">
+
+        <div class="switchBox">
+            <span>AIMBOT</span>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleHack(this,'AIMBOT')">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="switchBox">
+            <span>HEADSHOT</span>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleHack(this,'HEADSHOT')">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="switchBox">
+            <span>NO RECOIL</span>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleHack(this,'NO RECOIL')">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <div class="switchBox">
+            <span>AIM LOCK</span>
+            <label class="switch">
+                <input type="checkbox" onchange="toggleHack(this,'AIM LOCK')">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+    </div>
+
+    <div class="contact">
+        <h2>CONTACT</h2>
+
+        <div class="socials">
+
+            <a href="https://zalo.me/0352035713" target="_blank">
+                <div class="iconBox zalo">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Icon_of_Zalo.svg">
+                </div>
+            </a>
+
+            <a href="https://www.facebook.com/letung.duong.636554" target="_blank">
+                <div class="iconBox fb">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Facebook_icon.svg">
+                </div>
+            </a>
+
+        </div>
+    </div>
+
+    <div class="footer">by TungDuong</div>
+
+</div>
+
+<!-- FIREBASE LOGIN -->
+<script>
+
+/* FIREBASE CONFIG */
+var firebaseConfig = {
+
+apiKey: "AIzaSyCyvMZDmvYqlJnMK8e6IfIruBl25QOgn6U",
+
+authDomain: "aimlock-key.firebaseapp.com",
+
+databaseURL: "https://aimlock-key-default-rtdb.firebaseio.com",
+
+projectId: "aimlock-key",
+
+storageBucket: "aimlock-key.appspot.com",
+
+messagingSenderId: "718947516634",
+
+appId: "1:718947516634:web:1e9a92623a3079f70b25e3"
+
+};
+
+/* START */
+firebase.initializeApp(firebaseConfig);
+
+var db = firebase.database();
+
+/* LOGIN */
+function checkKey(){
+
+const key = document.querySelector('.input').value.trim();
+
+if(!key){
+alert("Nhập key");
+return;
+}
+
+const verifyBox = document.getElementById("verifyBox");
+const successText = document.getElementById("successText");
+const verifyText = document.getElementById("verifyText");
+
+verifyBox.classList.add("show");
+successText.innerHTML = "";
+verifyText.innerHTML = "ĐANG XÁC MINH...";
+
+setTimeout(()=>{
+
+db.ref("keys/" + key).once("value").then(snap => {
+
+if(snap.exists()){
+
+verifyText.innerHTML = "ACCESS GRANTED";
+successText.innerHTML = "✔ LOGIN SUCCESS";
+
+navigator.vibrate?.([100,50,100]);
+
+setTimeout(()=>{
+
+// 👉 CHỈ CHUYỂN GIAO DIỆN Ở ĐÂY
+document.getElementById("loginPage").style.display = "none";
+document.getElementById("menuPage").style.display = "block";
+
+verifyBox.classList.remove("show");
+
+},800);
+
+}else{
+
+verifyText.innerHTML = "ACCESS DENIED";
+successText.innerHTML = "✖ KEY KHÔNG TỒN TẠI";
+
+setTimeout(()=>{
+verifyBox.classList.remove("show");
+verifyText.innerHTML = "ĐANG XÁC MINH...";
+},2000);
+
+}
+
+});
+
+},1500);
+
+}
+
+</script>
+
+<script>
+const bg=document.getElementById('bg');
+
+for(let i=0;i<120;i++){
+
+const p=document.createElement('div');
+
+p.classList.add('particle');
+
+const size=Math.random()*5+2;
+
+p.style.width=size+'px';
+p.style.height=size+'px';
+
+p.style.left=Math.random()*100+'%';
+p.style.top=Math.random()*100+'%';
+
+const colors=['#5daeff','#ffffff','#ff4d5a'];
+
+p.style.background=
+colors[Math.floor(Math.random()*colors.length)];
+
+p.style.boxShadow=
+`0 0 ${size*4}px ${p.style.background}`;
+
+p.style.animationDuration=
+(Math.random()*4+2)+'s';
+
+bg.appendChild(p);
+
+}
+let audioUnlocked = false;
+
+// unlock audio sau lần click đầu
+document.addEventListener("click", () => {
+    audioUnlocked = true;
+});
+
+function toggleHack(el, name){
+
+    const popup = document.getElementById("hackPopup");
+    const text = document.getElementById("hackText");
+    const sound = document.getElementById("clickSound");
+
+    if(audioUnlocked){
+        sound.currentTime = 0;
+        sound.volume = 0.8;
+        sound.play().catch(()=>{});
+    }
+
+    navigator.vibrate?.(60);
+
+    if(el.checked){
+        text.innerHTML = "⚡ " + name + " // SYSTEM ONLINE";
+        popup.style.border = "1px solid #4dff88";
+        text.style.color = "#4dff88";
+    }else{
+        text.innerHTML = "✖ " + name + " // SYSTEM OFFLINE";
+        popup.style.border = "1px solid #ff4d5a";
+        text.style.color = "#ff4d5a";
+    }
+
+    popup.classList.remove("show");
+    void popup.offsetWidth;
+    popup.classList.add("show");
+
+    setTimeout(()=>{
+        popup.classList.remove("show");
+    }, 900);
+}
+window.addEventListener("DOMContentLoaded", () => {
+    const bg = document.getElementById('bg');
+
+    for(let i=0;i<120;i++){
+        const p = document.createElement('div');
+        p.classList.add('particle');
+
+        const size = Math.random()*5+2;
+        p.style.width = size+'px';
+        p.style.height = size+'px';
+
+        p.style.left = Math.random()*100+'%';
+        p.style.top = Math.random()*100+'%';
+
+        const colors = ['#5daeff','#ffffff','#ff4d5a'];
+        const color = colors[Math.floor(Math.random()*colors.length)];
+
+        p.style.background = color;
+        p.style.boxShadow = `0 0 ${size*4}px ${color}`;
+        p.style.animationDuration = (Math.random()*4+2)+'s';
+
+        bg.appendChild(p);
+    }
+});
+let musicStarted = false;
+
+document.addEventListener("click", () => {
+    const music = document.getElementById("bgMusic");
+
+    if (!musicStarted) {
+        musicStarted = true;
+
+        music.volume = 0.5; // chỉnh âm lượng
+        music.play().catch(() => {});
+    }
+});
+
+</script>
+
+</body>
+</html>
